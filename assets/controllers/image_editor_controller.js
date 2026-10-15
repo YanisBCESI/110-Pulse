@@ -1,112 +1,152 @@
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
-
     static targets = [
         "imageCanvas",
         "gridCanvas",
         "rows",
         "seats",
-        "blackWhite"
+        "blackWhite",
+        "imageList"
     ];
 
     connect() {
+        this.images = [];
         this.image = null;
+        this.activeIndex = -1;
     }
 
     imageSelected(event) {
         const file = event.detail.file;
 
-        if (!file) {
+        if (!file || !file.type.startsWith("image/")) return;
+
+        const url = URL.createObjectURL(file);
+        const image = new Image();
+
+        image.onload = () => {
+            const index = this.images.length;
+
+            this.images.push({
+                name: file.name,
+                url: url,
+                image: image
+            });
+
+            this.selectImageByIndex(index);
+            this.renderImageList();
+        };
+
+        image.onerror = () => {
+            URL.revokeObjectURL(url);
+            alert("Impossible de charger cette image.");
+        };
+
+        image.src = url;
+    }
+
+    renderImageList() {
+        this.imageListTarget.replaceChildren();
+
+        if (this.images.length === 0) {
+            const message = document.createElement("p");
+            message.className = "message-vide";
+            message.textContent = "Aucune image importée";
+            this.imageListTarget.appendChild(message);
             return;
         }
 
-        const reader = new FileReader();
+        this.images.forEach((item, index) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "categorie-fichier";
+            button.dataset.action = "click->image-editor#selectImage";
+            button.dataset.imageEditorIndexParam = index;
 
-        reader.onload = (e) => {
+            if (index === this.activeIndex) {
+                button.classList.add("active");
+            }
 
-            const image = new Image();
+            const thumbnail = document.createElement("img");
+            thumbnail.className = "miniature-fichier";
+            thumbnail.src = item.url;
+            thumbnail.alt = "";
 
-            image.onload = () => {
-                this.image = image;
-                this.update();
-            };
+            const name = document.createElement("span");
+            name.className = "nom-fichier";
+            name.textContent = item.name;
+            name.title = item.name;
 
-            image.src = e.target.result;
-        };
+            button.append(thumbnail, name);
+            this.imageListTarget.appendChild(button);
+        });
+    }
 
-        reader.readAsDataURL(file);
+    selectImage(event) {
+        this.selectImageByIndex(event.params.index);
+        this.renderImageList();
+    }
+
+    selectImageByIndex(index) {
+        const item = this.images[index];
+        if (!item) return;
+
+        this.activeIndex = index;
+        this.image = item.image;
+
+        this.update();
     }
 
     update() {
-
-        if (!this.image) {
-            return;
-        }
+        if (!this.image) return;
 
         this.drawImage();
         this.updateGrid();
     }
 
     drawImage() {
-
         const canvas = this.imageCanvasTarget;
         const ctx = canvas.getContext("2d");
 
-        canvas.width = this.image.width;
-        canvas.height = this.image.height;
+        canvas.width = this.image.naturalWidth;
+        canvas.height = this.image.naturalHeight;
 
-        ctx.drawImage(
-            this.image,
-            0,
-            0,
-            this.image.width,
-            this.image.height
-        );
+        ctx.drawImage(this.image, 0, 0);
 
         if (this.blackWhiteTarget.checked) {
-            this.convertToBlackWhite(ctx, canvas);
+            const data = ctx.getImageData(
+                0, 0, canvas.width, canvas.height
+            );
+
+            const pixels = data.data;
+
+            for (let i = 0; i < pixels.length; i += 4) {
+                const gray =
+                    0.299 * pixels[i] +
+                    0.587 * pixels[i + 1] +
+                    0.114 * pixels[i + 2];
+
+                pixels[i] = gray;
+                pixels[i + 1] = gray;
+                pixels[i + 2] = gray;
+            }
+
+            ctx.putImageData(data, 0, 0);
         }
-    }
-
-    convertToBlackWhite(ctx, canvas) {
-
-        const imageData = ctx.getImageData(
-            0,
-            0,
-            canvas.width,
-            canvas.height
-        );
-
-        const pixels = imageData.data;
-
-        for (let i = 0; i < pixels.length; i += 4) {
-
-            const r = pixels[i];
-            const g = pixels[i + 1];
-            const b = pixels[i + 2];
-
-            const luminosity =
-                0.299 * r +
-                0.587 * g +
-                0.114 * b;
-
-            pixels[i] = luminosity;
-            pixels[i + 1] = luminosity;
-            pixels[i + 2] = luminosity;
-        }
-
-        ctx.putImageData(imageData, 0, 0);
     }
 
     updateGrid() {
+        const rows = parseInt(this.rowsTarget.value, 10);
+        const seats = parseInt(this.seatsTarget.value, 10);
 
-        if (!this.image) {
+        if (
+            !Number.isInteger(rows) ||
+            !Number.isInteger(seats) ||
+            rows < 1 ||
+            seats < 1
+        ) {
             return;
         }
-
-        const rows = parseInt(this.rowsTarget.value);
-        const seats = parseInt(this.seatsTarget.value);
 
         const canvas = this.gridCanvasTarget;
         const ctx = canvas.getContext("2d");
@@ -114,12 +154,14 @@ export default class extends Controller {
         canvas.width = seats;
         canvas.height = rows;
 
+        ctx.imageSmoothingEnabled = false;
         ctx.drawImage(
             this.imageCanvasTarget,
-            0,
-            0,
-            seats,
-            rows
+            0, 0, seats, rows
         );
+    }
+
+    disconnect() {
+        this.images.forEach(item => URL.revokeObjectURL(item.url));
     }
 }

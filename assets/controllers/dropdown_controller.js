@@ -29,6 +29,7 @@ export default class extends Controller{
 
     imageSelected(event){
         const file = event.target.files[0];
+        console.log("Fichier sélectionné :", file);
         if(!file){
             return;
         }
@@ -37,6 +38,5 @@ export default class extends Controller{
                 file: file
             }
         });
-        this.menuTarget.classList.remove("show");
     }
 }
