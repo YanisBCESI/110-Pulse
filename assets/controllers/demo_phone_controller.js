@@ -16,12 +16,14 @@ export default class extends Controller {
 
     async poll() {
         try {
-            const response = await fetch("/demo/state", { cache: "no-store" });
+            const response = await fetch(`/demo/state?since=${this.revision}`, { cache: "no-store" });
             if (!response.ok) throw new Error("Serveur indisponible");
 
             const state = await response.json();
             this.statusTarget.textContent = "Connecté à la régie";
             this.statusTarget.classList.add("is-online");
+
+            if (state.unchanged) return;
 
             if (!state.published) {
                 this.gridInfoTarget.textContent = "En attente de diffusion";
