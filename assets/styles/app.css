@@ -223,3 +223,59 @@ body {
     background: white;
     image-rendering: pixelated;
 }
+
+/* Panneau de diffusion de la démonstration */
+.admin-brand { margin-left: auto; margin-right: 20px; font-weight: 700; }
+.admin-brand small { margin-left: 10px; color: #aaa; font-weight: 400; }
+.broadcast-panel { margin-top: 28px; padding-top: 18px; border-top: 1px solid #444; }
+.broadcast-panel h3 { margin: 0 0 8px; }
+.broadcast-help, .qr-wrapper p, .publish-status { color: #bbb; font-size: .82rem; line-height: 1.4; }
+.broadcast-panel .controle { margin: 12px 0; font-size: .88rem; }
+.broadcast-panel .controle input { width: 100%; padding: 9px; color: #111; }
+.qr-wrapper { display: flex; flex-direction: column; align-items: center; margin: 14px 0; text-align: center; }
+.qr-wrapper img { width: 190px; height: 190px; padding: 8px; background: white; border-radius: 8px; }
+.publish-button { width: 100%; padding: 12px 14px; border: 0; border-radius: 7px; background: #71d6a0; color: #10251a; font-weight: 700; cursor: pointer; }
+.publish-button:hover { background: #8ce5b5; }
+.publish-button:disabled { opacity: .55; cursor: wait; }
+.publish-status { min-height: 2.4em; }
+.phone-preview-link { color: #9dc5ff; font-size: .85rem; }
+
+/* Interface spectateur mobile */
+body:has(.phone-page) { display: block; min-height: 100%; height: auto; overflow: auto; background: #0c1118; color: #f4f6fa; }
+.phone-page { min-height: 100vh; background: radial-gradient(ellipse at top, #1d3446 0%, #0c1118 55%); }
+.phone-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid #ffffff18; }
+.phone-brand { font-size: 1.2rem; font-weight: 800; letter-spacing: -.04em; }
+.phone-brand span { color: #69d7a0; }
+.phone-status { color: #ffcf78; font-size: .78rem; }
+.phone-status.is-online { color: #69d7a0; }
+.phone-content { width: min(100% - 32px, 560px); margin: 0 auto; padding: 28px 0 36px; }
+.phone-eyebrow { color: #69d7a0; font-size: .7rem; font-weight: 800; letter-spacing: .18em; }
+.phone-content h1 { margin: 8px 0; font-size: clamp(1.8rem, 7vw, 2.5rem); line-height: 1.05; }
+.phone-intro { margin: 0 0 26px; color: #aeb8c5; line-height: 1.5; }
+.phone-grid-panel, .phone-pixel-panel { margin-top: 16px; padding: 18px; border: 1px solid #ffffff18; border-radius: 16px; background: #ffffff09; box-shadow: 0 12px 35px #0002; }
+.phone-section-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; margin-bottom: 14px; }
+.phone-section-title h2 { margin: 0; font-size: 1.05rem; }
+.phone-section-title span { color: #aeb8c5; font-size: .72rem; }
+.phone-grid-frame { display: grid; min-height: 150px; place-items: center; overflow: hidden; border-radius: 10px; background: #080b10; }
+.phone-grid-frame img { display: block; width: 100%; height: auto; max-height: 45vh; object-fit: contain; image-rendering: pixelated; }
+.phone-waiting { padding: 20px; color: #9aa6b5; font-size: .85rem; text-align: center; }
+.phone-coordinates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.phone-coordinates label { display: flex; flex-direction: column; gap: 6px; color: #b7c1ce; font-size: .8rem; }
+.phone-coordinates input { width: 100%; padding: 11px; border: 1px solid #ffffff24; border-radius: 8px; background: #0b1118; color: white; font: inherit; }
+.phone-pixel-result { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 12px; border-radius: 10px; background: #080b10; }
+.phone-pixel-color { width: 76px; height: 76px; flex: 0 0 76px; border: 1px solid #ffffff30; border-radius: 8px; background: #202630; }
+.phone-pixel-result strong, .phone-pixel-result span { display: block; }
+.phone-pixel-result strong { font-size: 1.3rem; letter-spacing: .04em; }
+.phone-pixel-result span { margin-top: 5px; color: #aeb8c5; font-size: .72rem; line-height: 1.4; }
+.phone-footer { margin-top: 24px; color: #718092; font-size: .72rem; text-align: center; }
+
+@media (max-width: 900px) {
+    .editeur { grid-template-columns: 160px minmax(0, 1fr); overflow: auto; }
+    .traitement { grid-column: 1 / -1; }
+    body:has(.editeur) { overflow: auto; }
+}
+@media (max-width: 560px) {
+    .editeur { display: flex; flex-direction: column; }
+    .fichiers-importes { min-height: 100px; }
+    .admin-brand small { display: none; }
+}
