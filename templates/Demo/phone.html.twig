@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}110-Pulse — Écran spectateur{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+{% endblock %}
+
+{% block body %}
+<main class="phone-page" data-controller="demo-phone">
+    <header class="phone-header">
+        <span class="phone-brand">110<span>-</span>Pulse</span>
+        <span class="phone-status" data-demo-phone-target="status">Connexion…</span>
+    </header>
+
+    <section class="phone-content">
+        <p class="phone-eyebrow">ÉCRAN SPECTATEUR</p>
+        <h1>Tu fais partie du spectacle.</h1>
+        <p class="phone-intro">Garde cette page ouverte : l’image sera mise à jour par la régie.</p>
+
+        <section class="phone-grid-panel">
+            <div class="phone-section-title">
+                <h2>La mosaïque</h2>
+                <span data-demo-phone-target="gridInfo">En attente de diffusion</span>
+            </div>
+            <div class="phone-grid-frame">
+                <img data-demo-phone-target="grid" alt="Mosaïque diffusée par la régie" hidden>
+                <p class="phone-waiting" data-demo-phone-target="waiting">La régie n’a pas encore envoyé d’image.</p>
+            </div>
+        </section>
+
+        <section class="phone-pixel-panel">
+            <div class="phone-section-title">
+                <h2>Ton pixel</h2>
+                <span>Choisis une place pour la démo</span>
+            </div>
+            <div class="phone-coordinates">
+                <label>Rangée
+                    <input type="number" min="1" value="1" data-demo-phone-target="row" data-action="input->demo-phone#updatePixel">
+                </label>
+                <label>Place
+                    <input type="number" min="1" value="1" data-demo-phone-target="seat" data-action="input->demo-phone#updatePixel">
+                </label>
+            </div>
+            <div class="phone-pixel-result">
+                <div class="phone-pixel-color" data-demo-phone-target="pixelColor"></div>
+                <div>
+                    <strong data-demo-phone-target="hex">—</strong>
+                    <span data-demo-phone-target="rgb">En attente d’une image</span>
+                </div>
+            </div>
+        </section>
+        <p class="phone-footer">110-Pulse · Une place, un pixel, un spectacle.</p>
+    </section>
+    <canvas data-demo-phone-target="pixelCanvas" hidden></canvas>
+</main>
+{% endblock %}
