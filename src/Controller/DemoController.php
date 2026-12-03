@@ -1,16 +1,16 @@
 <?php
 
-namespace App\\Controller;
+namespace App\Controller;
 
-use Endroid\\QrCode\\Builder\\Builder;
-use Endroid\\QrCode\\Encoding\\Encoding;
-use Endroid\\QrCode\\ErrorCorrectionLevel;
-use Endroid\\QrCode\\Writer\\PngWriter;
-use Symfony\\Bundle\\FrameworkBundle\\Controller\\AbstractController;
-use Symfony\\Component\\HttpFoundation\\JsonResponse;
-use Symfony\\Component\\HttpFoundation\\Request;
-use Symfony\\Component\\HttpFoundation\\Response;
-use Symfony\\Component\\Routing\\Attribute\\Route;
+use Endroid\QrCode\Builder\Builder;
+use Endroid\QrCode\Encoding\Encoding;
+use Endroid\QrCode\ErrorCorrectionLevel;
+use Endroid\QrCode\Writer\PngWriter;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
 
 class DemoController extends AbstractController
 {
@@ -53,7 +53,7 @@ class DemoController extends AbstractController
         }
 
         if (strlen($payload['image']) > 1_500_000 ||
-            !preg_match('/^data:image\\/png;base64,([A-Za-z0-9+\\/=]+)$/', $payload['image'], $matches)) {
+            !preg_match('/^data:image\/png;base64,([A-Za-z0-9+\/=]+)$/', $payload['image'], $matches)) {
             return $this->json(['error' => 'Image PNG invalide ou trop volumineuse.'], Response::HTTP_BAD_REQUEST);
         }
 
@@ -74,7 +74,7 @@ class DemoController extends AbstractController
             'image' => $payload['image'],
             'columns' => $imageInfo[0],
             'rows' => $imageInfo[1],
-            'updatedAt' => (new \\DateTimeImmutable())->format(DATE_ATOM),
+            'updatedAt' => (new \DateTimeImmutable())->format(DATE_ATOM),
         ];
 
         if (file_put_contents($path, json_encode($state, JSON_THROW_ON_ERROR), LOCK_EX) === false) {
