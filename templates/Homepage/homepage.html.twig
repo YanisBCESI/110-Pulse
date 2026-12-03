@@ -1,85 +1,53 @@
 {% extends "base.html.twig" %}
 
+{% block title %}110-Pulse — Régie{% endblock %}
+
 {% block body %}
 <header class="entete">
     <div class="dropdown" data-controller="dropdown">
-        <span class="dropspan"
-              data-action="click->dropdown#toggle">
-            Fichier
-        </span>
-
-        <div class="dropdown-content"
-             data-dropdown-target="menu">
-            <span data-action="click->dropdown#selectImage">
-                Insérer une image
-            </span>
-
-            <input
-                type="file"
-                accept=".jpg,.jpeg,.png"
-                data-dropdown-target="imageInput"
-                data-action="change->dropdown#imageSelected"
-                hidden
-            >
+        <span class="dropspan" data-action="click->dropdown#toggle">Fichier</span>
+        <div class="dropdown-content" data-dropdown-target="menu">
+            <span data-action="click->dropdown#selectImage">Insérer une image</span>
+            <input type="file" accept=".jpg,.jpeg,.png"
+                   data-dropdown-target="imageInput"
+                   data-action="change->dropdown#imageSelected" hidden>
         </div>
     </div>
+    <span class="admin-brand">110-Pulse <small>Régie de démonstration</small></span>
 </header>
 
-<main
-    class="editeur"
-    data-controller="image-editor"
-    data-action="dropdown:imageSelected@document->image-editor#imageSelected"
->
+<main class="editeur"
+      data-controller="image-editor"
+      data-action="dropdown:imageSelected@document->image-editor#imageSelected">
     <aside class="fichiers-importes">
         <h2>Images</h2>
-
-        <div
-            class="liste-images"
-            data-image-editor-target="imageList"
-        >
-            <p class="message-vide">
-                Aucune image importée
-            </p>
+        <div class="liste-images" data-image-editor-target="imageList">
+            <p class="message-vide">Aucune image importée</p>
         </div>
     </aside>
 
     <section class="apercu">
         <h2>Aperçu de l'image</h2>
-
         <canvas data-image-editor-target="imageCanvas"></canvas>
     </section>
 
     <aside class="traitement">
         <h2>Traitement</h2>
-
         <label class="controle">
             Rangées
-            <input
-                type="number"
-                min="1"
-                value="10"
-                data-image-editor-target="rows"
-                data-action="input->image-editor#update"
-            >
+            <input type="number" min="1" max="200" value="10"
+                   data-image-editor-target="rows"
+                   data-action="input->image-editor#update">
         </label>
-
         <label class="controle">
             Places par rangée
-            <input
-                type="number"
-                min="1"
-                value="20"
-                data-image-editor-target="seats"
-                data-action="input->image-editor#update"
-            >
+            <input type="number" min="1" max="200" value="20"
+                   data-image-editor-target="seats"
+                   data-action="input->image-editor#update">
         </label>
-
         <label class="checkbox">
-            <input
-                type="checkbox"
-                data-image-editor-target="blackWhite"
-                data-action="change->image-editor#update"
-            >
+            <input type="checkbox" data-image-editor-target="blackWhite"
+                   data-action="change->image-editor#update">
             Noir et blanc
         </label>
 
@@ -87,6 +55,36 @@
             <h3>Aperçu spectateurs</h3>
             <canvas data-image-editor-target="gridCanvas"></canvas>
         </div>
+
+        <section class="broadcast-panel">
+            <h3>Diffusion téléphone</h3>
+            <p class="broadcast-help">Le téléphone doit être connecté au même réseau local que ce PC.</p>
+            <label class="controle">
+                Adresse IPv4 du PC
+                <input type="text" placeholder="Ex. 192.168.137.1"
+                       data-image-editor-target="host"
+                       data-action="input->image-editor#refreshQr">
+            </label>
+            <label class="controle">
+                Port
+                <input type="number" min="1" max="65535" value="8000"
+                       data-image-editor-target="port"
+                       data-action="input->image-editor#refreshQr">
+            </label>
+            <div class="qr-wrapper">
+                <img data-image-editor-target="qr" alt="QR code pour ouvrir la page spectateur" hidden>
+                <p>Scanne ce QR code avec ton téléphone.</p>
+            </div>
+            <button class="publish-button" type="button"
+                    data-image-editor-target="publishButton"
+                    data-action="click->image-editor#publish">
+                Diffuser sur le téléphone
+            </button>
+            <p class="publish-status" data-image-editor-target="publishStatus" aria-live="polite">
+                En attente d'une image.
+            </p>
+            <a class="phone-preview-link" href="/demo/phone" target="_blank" rel="noopener">Ouvrir la page téléphone sur ce PC</a>
+        </section>
     </aside>
 </main>
 {% endblock %}
