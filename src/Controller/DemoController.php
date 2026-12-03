@@ -26,7 +26,7 @@ class DemoController extends AbstractController
     }
 
     #[Route('/demo/state', name: 'demo_state', methods: ['GET'])]
-    public function state(): JsonResponse
+    public function state(Request $request): JsonResponse
     {
         $path = $this->stateFile();
 
@@ -38,6 +38,10 @@ class DemoController extends AbstractController
 
         if (!is_array($state)) {
             return $this->json(['revision' => 0, 'published' => false], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+
+        if ((int) $request->query->get('since', -1) === (int) ($state['revision'] ?? 0)) {
+            return $this->json(['revision' => $state['revision'], 'published' => true, 'unchanged' => true]);
         }
 
         return $this->json($state);
