@@ -100,7 +100,7 @@ class DemoController extends AbstractController
 
         $url = sprintf('http://%s:%d/demo/phone', $host, $port);
         $result = (new Builder(
-            writer: new PngWriter(),
+            writer: new SvgWriter(),
             data: $url,
             encoding: new Encoding('UTF-8'),
             errorCorrectionLevel: ErrorCorrectionLevel::Medium,
