@@ -132,7 +132,7 @@ export default class extends Controller {
         const host = this.hostTarget.value.trim();
         const port = this.portTarget.value.trim();
 
-        if (!host || !/^\\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
+        if (!host || !/^\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
             this.qrTarget.hidden = true;
             return;
         }
