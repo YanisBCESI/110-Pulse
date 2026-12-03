@@ -2,23 +2,23 @@ import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
     static targets = [
-        "imageCanvas",
-        "gridCanvas",
-        "rows",
-        "seats",
-        "blackWhite",
-        "imageList"
+        "imageCanvas", "gridCanvas", "rows", "seats", "blackWhite",
+        "imageList", "host", "port", "qr", "publishStatus", "publishButton"
     ];
 
     connect() {
         this.images = [];
         this.image = null;
         this.activeIndex = -1;
+        this.hostTarget.value = ["localhost", "127.0.0.1"].includes(window.location.hostname)
+            ? ""
+            : window.location.hostname;
+        this.portTarget.value = window.location.port || "8000";
+        this.refreshQr();
     }
 
     imageSelected(event) {
         const file = event.detail.file;
-
         if (!file || !file.type.startsWith("image/")) return;
 
         const url = URL.createObjectURL(file);
@@ -26,13 +26,7 @@ export default class extends Controller {
 
         image.onload = () => {
             const index = this.images.length;
-
-            this.images.push({
-                name: file.name,
-                url: url,
-                image: image
-            });
-
+            this.images.push({ name: file.name, url, image });
             this.selectImageByIndex(index);
             this.renderImageList();
         };
@@ -62,10 +56,7 @@ export default class extends Controller {
             button.className = "categorie-fichier";
             button.dataset.action = "click->image-editor#selectImage";
             button.dataset.imageEditorIndexParam = index;
-
-            if (index === this.activeIndex) {
-                button.classList.add("active");
-            }
+            if (index === this.activeIndex) button.classList.add("active");
 
             const thumbnail = document.createElement("img");
             thumbnail.className = "miniature-fichier";
@@ -90,48 +81,35 @@ export default class extends Controller {
     selectImageByIndex(index) {
         const item = this.images[index];
         if (!item) return;
-
         this.activeIndex = index;
         this.image = item.image;
-
         this.update();
     }
 
     update() {
         if (!this.image) return;
-
         this.drawImage();
         this.updateGrid();
     }
 
     drawImage() {
         const canvas = this.imageCanvasTarget;
-        const ctx = canvas.getContext("2d");
-
+        const context = canvas.getContext("2d");
         canvas.width = this.image.naturalWidth;
         canvas.height = this.image.naturalHeight;
-
-        ctx.drawImage(this.image, 0, 0);
+        context.drawImage(this.image, 0, 0);
 
         if (this.blackWhiteTarget.checked) {
-            const data = ctx.getImageData(
-                0, 0, canvas.width, canvas.height
-            );
-
+            const data = context.getImageData(0, 0, canvas.width, canvas.height);
             const pixels = data.data;
 
             for (let i = 0; i < pixels.length; i += 4) {
-                const gray =
-                    0.299 * pixels[i] +
-                    0.587 * pixels[i + 1] +
-                    0.114 * pixels[i + 2];
-
+                const gray = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
                 pixels[i] = gray;
                 pixels[i + 1] = gray;
                 pixels[i + 2] = gray;
             }
-
-            ctx.putImageData(data, 0, 0);
+            context.putImageData(data, 0, 0);
         }
     }
 
@@ -139,26 +117,54 @@ export default class extends Controller {
         const rows = parseInt(this.rowsTarget.value, 10);
         const seats = parseInt(this.seatsTarget.value, 10);
 
-        if (
-            !Number.isInteger(rows) ||
-            !Number.isInteger(seats) ||
-            rows < 1 ||
-            seats < 1
-        ) {
+        if (!Number.isInteger(rows) || !Number.isInteger(seats) ||
+            rows < 1 || seats < 1 || rows > 200 || seats > 200) return;
+
+        const canvas = this.gridCanvasTarget;
+        const context = canvas.getContext("2d");
+        canvas.width = seats;
+        canvas.height = rows;
+        context.imageSmoothingEnabled = false;
+        context.drawImage(this.imageCanvasTarget, 0, 0, seats, rows);
+    }
+
+    refreshQr() {
+        const host = this.hostTarget.value.trim();
+        const port = this.portTarget.value.trim();
+
+        if (!host || !/^\\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
+            this.qrTarget.hidden = true;
             return;
         }
 
-        const canvas = this.gridCanvasTarget;
-        const ctx = canvas.getContext("2d");
+        this.qrTarget.src = `/demo/qr?host=${encodeURIComponent(host)}&port=${encodeURIComponent(port)}&v=${Date.now()}`;
+        this.qrTarget.hidden = false;
+    }
 
-        canvas.width = seats;
-        canvas.height = rows;
+    async publish() {
+        if (!this.image || !this.gridCanvasTarget.width || !this.gridCanvasTarget.height) {
+            this.publishStatusTarget.textContent = "Importe une image avant de diffuser.";
+            return;
+        }
 
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(
-            this.imageCanvasTarget,
-            0, 0, seats, rows
-        );
+        this.publishButtonTarget.disabled = true;
+        this.publishStatusTarget.textContent = "Envoi en cours…";
+
+        try {
+            const response = await fetch("/demo/publish", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ image: this.gridCanvasTarget.toDataURL("image/png") })
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || "Erreur pendant la diffusion.");
+
+            this.publishStatusTarget.textContent = `Image diffusée · version ${result.revision}`;
+        } catch (error) {
+            this.publishStatusTarget.textContent = error.message;
+        } finally {
+            this.publishButtonTarget.disabled = false;
+        }
     }
 
     disconnect() {
